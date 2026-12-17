@@ -31,7 +31,7 @@
     </div>
 
     <div class="bg-blue-800 text-white p-4 text-center shadow-md">
-      <h1 class="text-lg font-bold tracking-wide">📦 APP RELEVAMIENTO EPEC 1.7.9</h1>
+      <h1 class="text-lg font-bold tracking-wide">📦 APP RELEVAMIENTO EPEC 1.8.0</h1>
       <p class="text-[11px] text-blue-200">PWA Independiente — Modo Offline Nativo</p>
     </div>
 
@@ -111,7 +111,17 @@
         </div>
       </div>
 
-      <!-- 🏗️ NUEVO: TIPO Y MATERIAL DE ESTRUCTURA (OPTATIVO CON PERSISTENCIA) -->
+      <!-- ⚡ NUEVO: MOTIVO DE RELEVAMIENTO (OPTATIVO CON PERSISTENCIA) -->
+      <div class="bg-slate-50 p-3 border rounded-lg border-slate-200">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Motivo de Relevamiento <span class="text-xs font-normal text-slate-500">(Opcional)</span>:</label>
+        <select id="motivoRelevamiento" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-medium">
+          <option value="">-- Sin especificar --</option>
+          <option value="Recierre">Recierre</option>
+          <option value="Falla">Falla</option>
+        </select>
+      </div>
+
+      <!-- 🏗️ TIPO Y MATERIAL DE ESTRUCTURA (OPTATIVO CON PERSISTENCIA) -->
       <div class="bg-slate-50 p-3 border rounded-lg border-slate-200">
         <label class="block text-sm font-semibold text-slate-700 mb-1">Tipo y Material de Estructura <span class="text-xs font-normal text-slate-500">(Opcional)</span>:</label>
         <select id="tipoEstructura" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-medium">
@@ -250,6 +260,17 @@
       // Guardar en memoria cada vez que cambie
       document.getElementById("tipoEstructura").addEventListener("change", function() {
         localStorage.setItem("pwa_ultima_estructura", this.value);
+      });
+
+      // Recuperar último motivo de relevamiento seleccionado para mantener la persistencia
+      const motivoGuardado = localStorage.getItem("pwa_ultimo_motivo");
+      if (motivoGuardado) {
+        document.getElementById("motivoRelevamiento").value = motivoGuardado;
+      }
+
+      // Guardar en memoria cada vez que cambie
+      document.getElementById("motivoRelevamiento").addEventListener("change", function() {
+        localStorage.setItem("pwa_ultimo_motivo", this.value);
       });
 
       window.addEventListener("online", () => { actualizarEstadoRed(); procesarColaPendiente(); });
@@ -543,6 +564,9 @@
       // Capturar estructura seleccionada (columna I local / J unificada)
       const tipoEstructuraVal = document.getElementById("tipoEstructura").value;
 
+      // Capturar motivo opcional (Recierre / Falla)
+      const motivoVal = document.getElementById("motivoRelevamiento").value;
+
       const fb = document.getElementById("feedback");
       const ahora = new Date();
       const soloFecha = ahora.toLocaleDateString("es-AR"); 
@@ -555,7 +579,8 @@
         piquete: piqueteCompuesto,
         categoria: categoriaFinal,
         prioridad: prioridadVal,
-        estructura: tipoEstructuraVal, 
+        estructura: tipoEstructuraVal,
+        motivo: motivoVal,
         observacion: observacionFinal,
         lat: document.getElementById("lat").value,
         lng: document.getElementById("lng").value,
@@ -675,13 +700,15 @@
       }
 
       let textoReclamo = `${d.categoria} ${emojiPrioridad !== "⚪" ? emojiPrioridad : ""}`.trim();
+      let textoMotivo = d.motivo ? `\n• *Motivo:* ${d.motivo}` : "";
       let textoEstructura = d.estructura ? `\n• *Estructura:* ${d.estructura}` : "";
 
-      let msg = `*EPEC RELEVAMIENTO 1.7.9*\n\n` +
+      let msg = `*EPEC RELEVAMIENTO 1.8.0*\n\n` +
                 avisoMeteorologico +
                 `• *División:* ${d.division}\n` +
                 `• *Línea:* ${d.linea}\n` +
                 `• *Piquete/Vano:* ${d.piquete}` +
+                textoMotivo +
                 textoEstructura + `\n` +
                 `• *Reclamo:* ${textoReclamo}\n` +
                 `• *Observacion:* ${d.observacion}\n` +
